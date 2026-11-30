@@ -520,7 +520,7 @@
   (() => {
     let startY = null, dy = 0, startT = 0;
     card.addEventListener('touchstart', (e) => {
-      if (card.scrollTop > 0 || e.target.closest('canvas, .hold-btn, .globe, .quiz-opts, .cookie, .bow-box, .lights, .candle-wrap, .flakes, .stars, .bento, .snowman, .sock-wrap, .clovers, .bubbles, .lock-wrap, .wheel-wrap')) return;
+      if (card.scrollTop > 0 || e.target.closest('canvas, .carta, .balloon-wrap, .capi-day, .hold-btn, .globe, .quiz-opts, .cookie, .bow-box, .lights, .candle-wrap, .flakes, .stars, .bento, .snowman, .sock-wrap, .clovers, .bubbles, .lock-wrap, .wheel-wrap')) return;
       startY = e.touches[0].clientY; dy = 0; startT = Date.now();
     }, { passive: true });
     card.addEventListener('touchmove', (e) => {
@@ -716,16 +716,16 @@
       }
       case 'sobre': {
         showSheet(`<div class="fade-in">${head('Te ha llegado una carta', 'Rompe el sello con dos toques')}
-          <button class="env" type="button" aria-label="Abrir la carta">
-            <span class="env-back"></span><span class="env-letter">para ti</span><span class="env-front"></span>
-            <span class="env-flap"></span><span class="env-seal">${svg('corazon')}</span>
+          <button class="carta" type="button" aria-label="Abrir la carta">
+            <span class="carta-back"></span><span class="carta-letter">para ti</span><span class="carta-front"></span>
+            <span class="carta-flap"></span><span class="carta-seal">${svg('corazon')}</span>
           </button>
           <div class="shake-count">${'<i></i>'.repeat(2)}</div></div>`);
-        const env = $('.env', body);
+        const env = $('.carta', body);
         cleanup = tapSteps(env, 2, (k) => {
           env.classList.add('s' + k);
           vibrate(k < 2 ? 20 : [20, 40, 40]);
-          const r = $('.env-seal', env).getBoundingClientRect();
+          const r = $('.carta-seal', env).getBoundingClientRect();
           fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 6);
         }, () => revealNow(day, d, true), 1600);
         break;
@@ -1368,7 +1368,7 @@
     wrap.innerHTML = cells.map((c) => {
       const col = c % 3, row = Math.floor(c / 3);
       const s = 44 + Math.random() * 22;
-      return `<button class="bubble" type="button" aria-label="Burbuja" style="left:${12 + col * 30 + Math.random() * 12}%;top:${8 + row * 22 + Math.random() * 8}%;--s:${s}px;--t:${2.4 + Math.random() * 1.6}s;--dl:${-Math.random() * 2}s"></button>`;
+      return `<button class="bubble" type="button" aria-label="Burbuja" style="left:${6 + col * 30 + Math.random() * 10}%;top:${5 + row * 20 + Math.random() * 6}%;--s:${s}px;--t:${2.4 + Math.random() * 1.6}s;--dl:${-Math.random() * 2}s"></button>`;
     }).join('') + '<span class="shell"></span>';
     let popped = 0, finished = false;
     wrap.addEventListener('pointerdown', (e) => {
