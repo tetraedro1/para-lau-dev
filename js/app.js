@@ -520,7 +520,7 @@
   (() => {
     let startY = null, dy = 0, startT = 0;
     card.addEventListener('touchstart', (e) => {
-      if (card.scrollTop > 0 || e.target.closest('canvas, .hold-btn, .globe, .quiz-opts, .cookie, .bow-box, .lights, .candle-wrap')) return;
+      if (card.scrollTop > 0 || e.target.closest('canvas, .hold-btn, .globe, .quiz-opts, .cookie, .bow-box, .lights, .candle-wrap, .flakes, .stars, .bento, .snowman')) return;
       startY = e.touches[0].clientY; dy = 0; startT = Date.now();
     }, { passive: true });
     card.addEventListener('touchmove', (e) => {
@@ -675,6 +675,43 @@
           <div class="shake-count">${'<i></i>'.repeat(3)}</div>
           ${mic ? '<button class="mic-btn" type="button">o sopla de verdad al micro</button>' : ''}</div>`);
         cleanup = initCandle(() => revealNow(day, d, true));
+        break;
+      }
+      case 'copos': {
+        showSheet(`<div class="fade-in">${head('Atrapa los copos', 'Toca seis copos antes de que caigan')}
+          <div class="flakes"></div>
+          <div class="shake-count">${'<i></i>'.repeat(6)}</div></div>`);
+        cleanup = initFlakes(() => revealNow(day, d, true));
+        break;
+      }
+      case 'estrellas': {
+        showSheet(`<div class="fade-in">${head('Une las estrellas', 'Toca la que brilla, una detrás de otra')}
+          <div class="stars"></div></div>`);
+        cleanup = initStars(() => revealNow(day, d, true));
+        break;
+      }
+      case 'bento': {
+        showSheet(`<div class="fade-in">${head('Tu bento del día', 'Desliza la tapa hacia un lado')}
+          <div class="bento">
+            <div class="bento-box">
+              <div class="bento-cell big"><span class="onigiri"></span><span class="onigiri two"></span></div>
+              <div class="bento-cell"><span class="tamago"></span><span class="tamago"></span></div>
+              <div class="bento-cell"><span class="maki"></span><span class="maki"></span><span class="maki"></span></div>
+            </div>
+            <div class="bento-lid"><span class="bento-band"></span></div>
+          </div></div>`);
+        cleanup = initBento(() => revealNow(day, d, true));
+        break;
+      }
+      case 'muneco': {
+        showSheet(`<div class="fade-in">${head('Haz un muñeco de nieve', 'Toca la nieve para ir montándolo')}
+          <button class="snowman" type="button" aria-label="Montar el muñeco">
+            <span class="sm-ground"></span>
+            <span class="sm-ball b1"></span><span class="sm-ball b2"><i></i><i></i></span><span class="sm-ball b3"><i></i><i></i><b></b></span>
+            <span class="sm-scarf"></span><span class="sm-hat"></span>
+          </button>
+          <div class="shake-count">${'<i></i>'.repeat(4)}</div></div>`);
+        cleanup = initSnowman(() => revealNow(day, d, true));
         break;
       }
       default: {
@@ -955,6 +992,161 @@
         finished = true;
         setTimeout(() => wrap.classList.add('all'), 250);
         setTimeout(done, 1900);
+      }
+    });
+    return () => {};
+  }
+
+  // Catch the snowflakes: tap six of them while they fall
+  function initFlakes(done) {
+    const area = $('.flakes', body);
+    const dots = [...body.querySelectorAll('.shake-count i')];
+    let caught = 0, finished = false;
+    function spawn() {
+      if (finished) return;
+      const f = document.createElement('button');
+      f.type = 'button';
+      f.className = 'flake';
+      f.setAttribute('aria-label', 'Copo');
+      f.innerHTML = svg('copo');
+      f.style.cssText = `left:${8 + Math.random() * 78}%;--t:${3.2 + Math.random() * 1.8}s;--sw:${(Math.random() - .5) * 60}px;--rot:${(Math.random() - .5) * 360}deg`;
+      f.addEventListener('animationend', (e) => { if (e.animationName === 'flakeFall') f.remove(); });
+      area.appendChild(f);
+    }
+    area.addEventListener('pointerdown', (e) => {
+      const f = e.target.closest('.flake');
+      if (!f || finished || f.classList.contains('caught')) return;
+      const r = f.getBoundingClientRect();
+      const box = area.getBoundingClientRect();
+      // freeze it where it was caught, then pop
+      f.style.top = (r.top - box.top) + 'px';
+      f.style.left = (r.left - box.left) + 'px';
+      f.classList.add('caught');
+      setTimeout(() => f.remove(), 450);
+      caught++;
+      dots.slice(0, caught).forEach((d) => d.classList.add('on'));
+      vibrate(14);
+      fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 6);
+      if (caught >= dots.length) {
+        finished = true;
+        area.classList.add('done');
+        setTimeout(done, 900);
+      }
+    });
+    lockTouch(area);
+    spawn(); setTimeout(spawn, 350);
+    const iv = setInterval(spawn, 650);
+    return () => clearInterval(iv);
+  }
+
+  // Connect the stars in order; they draw a heart
+  function initStars(done) {
+    const wrap = $('.stars', body);
+    const P = [[150, 92], [112, 52], [62, 66], [48, 118], [92, 172], [150, 214], [208, 172], [252, 118], [238, 66], [188, 52]];
+    const W = 300, H = 250;
+    const STAR = 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7z';
+    wrap.innerHTML = `<svg class="stars-lines" viewBox="0 0 ${W} ${H}"><path class="stars-fill" d="M${P.map((p) => p.join(' ')).join('L')}Z"/></svg>` +
+      P.map((p, i) => `<button class="star" type="button" aria-label="Estrella ${i + 1}" style="left:${(p[0] / W) * 100}%;top:${(p[1] / H) * 100}%"><svg viewBox="0 0 24 24"><path d="${STAR}"/></svg></button>`).join('');
+    const lines = $('.stars-lines', wrap);
+    const stars = [...wrap.querySelectorAll('.star')];
+    let next = 0, finished = false;
+    stars[0].classList.add('next');
+    function line(a, b) {
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]); l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1]);
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      l.style.strokeDasharray = len; l.style.strokeDashoffset = len;
+      lines.appendChild(l);
+      requestAnimationFrame(() => requestAnimationFrame(() => { l.style.strokeDashoffset = 0; }));
+    }
+    wrap.addEventListener('pointerdown', (e) => {
+      const s = e.target.closest('.star');
+      if (!s || finished) return;
+      const i = stars.indexOf(s);
+      if (i !== next) {
+        if (i > next) { stars[next].classList.remove('nudge'); void stars[next].offsetWidth; stars[next].classList.add('nudge'); vibrate([10, 30, 10]); }
+        return;
+      }
+      s.classList.remove('next');
+      s.classList.add('lit');
+      vibrate(12);
+      const r = s.getBoundingClientRect();
+      fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 4);
+      if (i > 0) line(P[i - 1], P[i]);
+      next++;
+      if (next < P.length) stars[next].classList.add('next');
+      else {
+        finished = true;
+        setTimeout(() => line(P[P.length - 1], P[0]), 150);
+        setTimeout(() => wrap.classList.add('done'), 600);
+        setTimeout(done, 1800);
+      }
+    });
+    lockTouch(wrap);
+    return () => {};
+  }
+
+  // Bento: slide the lid off sideways
+  function initBento(done) {
+    const bento = $('.bento', body);
+    const lid = $('.bento-lid', bento);
+    const NEED = 110;
+    let startX = null, dx = 0, finished = false;
+    lid.addEventListener('pointerdown', (e) => {
+      if (finished) return;
+      e.preventDefault();
+      startX = e.clientX - dx;
+      lid.setPointerCapture(e.pointerId);
+      bento.classList.add('dragging');
+      vibrate(10);
+    });
+    lid.addEventListener('pointermove', (e) => {
+      if (startX == null || finished) return;
+      dx = Math.max(-150, Math.min(150, e.clientX - startX));
+      lid.style.setProperty('--dx', dx + 'px');
+      if (Math.abs(dx) >= NEED) {
+        finished = true;
+        startX = null;
+        bento.classList.remove('dragging');
+        bento.classList.add('open', dx < 0 ? 'left' : 'right');
+        vibrate([20, 40, 40]);
+        const r = bento.getBoundingClientRect();
+        fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 12);
+        setTimeout(done, 1500);
+      }
+    });
+    const release = () => {
+      if (startX == null) return;
+      startX = null;
+      dx = 0;
+      bento.classList.remove('dragging');
+      lid.style.setProperty('--dx', '0px');
+    };
+    lid.addEventListener('pointerup', release);
+    lid.addEventListener('pointercancel', release);
+    lockTouch(lid);
+    const hint = setInterval(() => { if (!finished && startX == null) { lid.classList.remove('tug'); void lid.offsetWidth; lid.classList.add('tug'); } }, 3000);
+    return () => clearInterval(hint);
+  }
+
+  // Snowman: each tap stacks a ball, the last one adds the hat and scarf
+  function initSnowman(done) {
+    const sm = $('.snowman', body);
+    const dots = [...body.querySelectorAll('.shake-count i')];
+    let step = 0, last = 0, finished = false;
+    sm.addEventListener('click', () => {
+      const t = Date.now();
+      if (finished || t - last < 350) return;
+      last = t;
+      step++;
+      sm.classList.add('s' + step);
+      dots.slice(0, step).forEach((d) => d.classList.add('on'));
+      vibrate(step < dots.length ? 18 : [20, 40, 40]);
+      const r = sm.getBoundingClientRect();
+      fx.sparkle(r.left + r.width / 2, r.top + r.height - 40 - step * 30, 5);
+      if (step >= dots.length) {
+        finished = true;
+        setTimeout(done, 1500);
       }
     });
     return () => {};
