@@ -520,7 +520,7 @@
   (() => {
     let startY = null, dy = 0, startT = 0;
     card.addEventListener('touchstart', (e) => {
-      if (card.scrollTop > 0 || e.target.closest('canvas, .hold-btn, .globe, .quiz-opts, .cookie, .bow-box, .lights, .candle-wrap, .flakes, .stars, .bento, .snowman')) return;
+      if (card.scrollTop > 0 || e.target.closest('canvas, .hold-btn, .globe, .quiz-opts, .cookie, .bow-box, .lights, .candle-wrap, .flakes, .stars, .bento, .snowman, .sock-wrap, .clovers, .bubbles, .lock-wrap, .wheel-wrap')) return;
       startY = e.touches[0].clientY; dy = 0; startT = Date.now();
     }, { passive: true });
     card.addEventListener('touchmove', (e) => {
@@ -712,6 +712,105 @@
           </button>
           <div class="shake-count">${'<i></i>'.repeat(4)}</div></div>`);
         cleanup = initSnowman(() => revealNow(day, d, true));
+        break;
+      }
+      case 'sobre': {
+        showSheet(`<div class="fade-in">${head('Te ha llegado una carta', 'Rompe el sello con dos toques')}
+          <button class="env" type="button" aria-label="Abrir la carta">
+            <span class="env-back"></span><span class="env-letter">para ti</span><span class="env-front"></span>
+            <span class="env-flap"></span><span class="env-seal">${svg('corazon')}</span>
+          </button>
+          <div class="shake-count">${'<i></i>'.repeat(2)}</div></div>`);
+        const env = $('.env', body);
+        cleanup = tapSteps(env, 2, (k) => {
+          env.classList.add('s' + k);
+          vibrate(k < 2 ? 20 : [20, 40, 40]);
+          const r = $('.env-seal', env).getBoundingClientRect();
+          fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 6);
+        }, () => revealNow(day, d, true), 1600);
+        break;
+      }
+      case 'calcetin': {
+        showSheet(`<div class="fade-in">${head('El calcetín de Navidad', 'Balancéalo de lado a lado')}
+          <div class="sock-wrap"><span class="sock-nail"></span>
+            <div class="sock"><span class="sock-string"></span><span class="sock-gift">${svg('regalo')}</span>
+              <svg class="sock-svg" viewBox="0 0 100 140"><path d="M30 22h44v60c0 24-12 42-36 48-15 4-29-2-31-14s9-19 23-23V22z" fill="#D99A90"/><path d="M33 112c-6 2-10 6-9 11" stroke="#F2D4CC" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 56h22M42 70h22" stroke="#F2D4CC" stroke-width="5" stroke-linecap="round"/><rect x="24" y="8" width="56" height="22" rx="9" fill="#FBF4EC"/></svg>
+            </div>
+          </div>
+          <div class="shake-count">${'<i></i>'.repeat(4)}</div></div>`);
+        cleanup = initSock(() => revealNow(day, d, true));
+        break;
+      }
+      case 'globo': {
+        showSheet(`<div class="fade-in">${head('Infla el globo', 'Toca hasta que explote')}
+          <button class="balloon-wrap" type="button" aria-label="Inflar el globo"><span class="balloon"></span><span class="balloon-string"></span></button>
+          <div class="shake-count">${'<i></i>'.repeat(7)}</div></div>`);
+        const wrap = $('.balloon-wrap', body);
+        const bal = $('.balloon', wrap);
+        cleanup = tapSteps(wrap, 7, (k) => {
+          wrap.style.setProperty('--s', (1 + k * .12).toFixed(2));
+          bal.classList.remove('puff'); void bal.offsetWidth; bal.classList.add('puff');
+          vibrate(10 + k * 4);
+          if (k === 7) {
+            const r = bal.getBoundingClientRect();
+            wrap.classList.add('popped');
+            vibrate([40, 30, 60]);
+            confetti(r.left + r.width / 2, r.top + r.height / 2, 90);
+          }
+        }, () => revealNow(day, d, true), 900, 220);
+        break;
+      }
+      case 'trebol': {
+        showSheet(`<div class="fade-in">${head('El trébol del duende', 'Solo uno tiene cuatro hojas')}
+          <div class="clovers"></div></div>`);
+        cleanup = initClovers(() => revealNow(day, d, true));
+        break;
+      }
+      case 'burbujas': {
+        showSheet(`<div class="fade-in">${head('Bajo el mar', 'Explota todas las burbujas')}
+          <div class="bubbles"></div></div>`);
+        cleanup = initBubbles(() => revealNow(day, d, true));
+        break;
+      }
+      case 'llave': {
+        showSheet(`<div class="fade-in">${head('Un candado cerrado', 'Arrastra la llave hasta la cerradura')}
+          <div class="lock-wrap">
+            <div class="padlock"><span class="shackle"></span><span class="lock-body"><i class="keyhole"></i></span></div>
+            <div class="key"><svg viewBox="0 0 40 96"><circle cx="20" cy="76" r="15" fill="none" stroke="#C8A26A" stroke-width="7"/><path d="M20 61V6M20 14h9M20 26h7" stroke="#C8A26A" stroke-width="7" stroke-linecap="round"/></svg></div>
+          </div></div>`);
+        cleanup = initKey(() => revealNow(day, d, true));
+        break;
+      }
+      case 'capi': {
+        showSheet(`<div class="fade-in">${head('Capi se ha dormido', 'Despiértala con unos toquecitos')}
+          <button class="capi-day sleeping" type="button" aria-label="Despertar a Capi">
+            <span class="capi-say">¡Ay! Me dormí guardándote esto</span>
+            <span class="zzz"><i>z</i><i>z</i><i>Z</i></span>
+            ${window.ADV_CAPI_SVG || ''}
+          </button>
+          <div class="shake-count">${'<i></i>'.repeat(3)}</div></div>`);
+        const capi = $('.capi-day', body);
+        cleanup = tapSteps(capi, 3, (k) => {
+          capi.classList.remove('nudge'); void capi.offsetWidth; capi.classList.add('nudge');
+          vibrate(15);
+          if (k === 3) {
+            capi.classList.remove('sleeping');
+            capi.classList.add('awake');
+            vibrate([20, 40, 40]);
+            const r = capi.getBoundingClientRect();
+            fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 12);
+          }
+        }, () => revealNow(day, d, true), 2000, 380);
+        break;
+      }
+      case 'ruleta': {
+        const IC = ['regalo', 'estrella', 'corazon', 'copo', 'taza', 'campana', 'luna', 'arbol'];
+        showSheet(`<div class="fade-in">${head('La ruleta de la suerte', 'Gírala, a ver qué te toca')}
+          <div class="wheel-wrap"><span class="wheel-pin"></span>
+            <div class="wheel">${IC.map((n, i) => `<span class="wheel-ic${i ? '' : ' win'}" style="--a:${i * 45}deg">${svg(n)}</span>`).join('')}</div>
+            <button class="wheel-btn" type="button">Girar</button>
+          </div></div>`);
+        cleanup = initWheel(() => revealNow(day, d, true));
         break;
       }
       default: {
@@ -1149,6 +1248,229 @@
         setTimeout(done, 1500);
       }
     });
+    return () => {};
+  }
+
+  // Generic "tap N times" challenge with progress dots
+  function tapSteps(target, n, step, done, delay = 1300, gap = 280) {
+    const dots = [...body.querySelectorAll('.shake-count i')];
+    let k = 0, last = 0, finished = false;
+    target.addEventListener('click', (e) => {
+      const t = Date.now();
+      if (finished || t - last < gap) return;
+      last = t;
+      k++;
+      dots.slice(0, k).forEach((d) => d.classList.add('on'));
+      step(k, e);
+      if (k >= n) { finished = true; setTimeout(done, delay); }
+    });
+    return () => {};
+  }
+
+  // Stocking: swing it left and right (or tap it) until the gift jumps out
+  function initSock(done) {
+    const wrap = $('.sock-wrap', body);
+    const sock = $('.sock', wrap);
+    const dots = [...body.querySelectorAll('.shake-count i')];
+    let start = null, side = 0, swings = 0, moved = false, finished = false;
+    const setA = (a) => sock.style.setProperty('--a', a + 'deg');
+    function count() {
+      swings++;
+      dots.slice(0, swings).forEach((d) => d.classList.add('on'));
+      vibrate(16);
+      if (swings >= dots.length) {
+        finished = true;
+        start = null;
+        wrap.classList.remove('dragging');
+        setA(0);
+        wrap.classList.add('done');
+        vibrate([20, 40, 40]);
+        const r = $('.sock-gift', wrap).getBoundingClientRect();
+        setTimeout(() => fx.sparkle(r.left + r.width / 2, r.top - 40, 12), 400);
+        setTimeout(done, 1500);
+      }
+    }
+    wrap.addEventListener('pointerdown', (e) => {
+      if (finished) return;
+      start = e.clientX; moved = false;
+      wrap.setPointerCapture(e.pointerId);
+      wrap.classList.add('dragging');
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      if (start == null || finished) return;
+      const dx = e.clientX - start;
+      if (Math.abs(dx) > 8) moved = true;
+      setA(Math.max(-32, Math.min(32, -dx / 3)));
+      const s = dx > 35 ? 1 : dx < -35 ? -1 : 0;
+      if (s && s !== side) { if (side) count(); side = s; }
+    });
+    const end = () => {
+      if (start == null) return;
+      start = null;
+      wrap.classList.remove('dragging');
+      setA(0);
+      if (!moved && !finished) { sock.classList.remove('swing'); void sock.offsetWidth; sock.classList.add('swing'); count(); }
+    };
+    wrap.addEventListener('pointerup', end);
+    wrap.addEventListener('pointercancel', end);
+    lockTouch(wrap);
+    return () => {};
+  }
+
+  // Find the four-leaf clover among the three-leaf ones; gold coins burst out
+  function initClovers(done) {
+    const wrap = $('.clovers', body);
+    const leaf = (n) => {
+      const r = n === 4 ? 3.3 : 3.6;
+      const angles = n === 4 ? [45, 135, 225, 315] : [-90, 30, 150];
+      return `<svg viewBox="0 0 24 24"><path d="M12 12c.5 4 2 6.5 4 9" stroke="#7E9A78" stroke-width="1.6" fill="none" stroke-linecap="round"/>${angles.map((a) => {
+        const x = 12 + Math.cos(a * Math.PI / 180) * 3.6, y = 11 + Math.sin(a * Math.PI / 180) * 3.6;
+        return `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r}"/>`;
+      }).join('')}</svg>`;
+    };
+    const lucky = Math.floor(Math.random() * 9);
+    wrap.innerHTML = Array.from({ length: 9 }, (_, i) =>
+      `<button class="clover${i === lucky ? ' lucky' : ''}" type="button" aria-label="Trébol" style="--r:${Math.round((Math.random() - .5) * 70)}deg">${leaf(i === lucky ? 4 : 3)}</button>`).join('');
+    let finished = false, misses = 0;
+    wrap.addEventListener('click', (e) => {
+      const c = e.target.closest('.clover');
+      if (!c || finished) return;
+      if (!c.classList.contains('lucky')) {
+        c.classList.remove('nope'); void c.offsetWidth; c.classList.add('nope');
+        vibrate([15, 30, 15]);
+        toast(++misses > 2 ? 'Cuenta las hojas con calma' : 'Ese tiene tres hojas');
+        return;
+      }
+      finished = true;
+      c.classList.add('found');
+      wrap.classList.add('done');
+      vibrate([20, 40, 60]);
+      const r = c.getBoundingClientRect();
+      for (let i = 0; i < 10; i++) {
+        const coin = document.createElement('span');
+        coin.className = 'coin';
+        const a = (i / 10) * Math.PI * 2;
+        coin.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--x:${Math.cos(a) * (70 + Math.random() * 40)}px;--y:${Math.sin(a) * (60 + Math.random() * 30) - 40}px;--d:${i * 30}ms`;
+        document.body.appendChild(coin);
+        setTimeout(() => coin.remove(), 1400);
+      }
+      fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 10);
+      setTimeout(done, 1500);
+    });
+    return () => {};
+  }
+
+  // Under the sea: pop every bubble
+  function initBubbles(done) {
+    const wrap = $('.bubbles', body);
+    const N = 8;
+    const cells = Array.from({ length: 12 }, (_, i) => i).sort(() => Math.random() - .5).slice(0, N);
+    wrap.innerHTML = cells.map((c) => {
+      const col = c % 3, row = Math.floor(c / 3);
+      const s = 44 + Math.random() * 22;
+      return `<button class="bubble" type="button" aria-label="Burbuja" style="left:${12 + col * 30 + Math.random() * 12}%;top:${8 + row * 22 + Math.random() * 8}%;--s:${s}px;--t:${2.4 + Math.random() * 1.6}s;--dl:${-Math.random() * 2}s"></button>`;
+    }).join('') + '<span class="shell"></span>';
+    let popped = 0, finished = false;
+    wrap.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('.bubble');
+      if (!b || finished || b.classList.contains('pop')) return;
+      b.classList.add('pop');
+      popped++;
+      vibrate(10);
+      const r = b.getBoundingClientRect();
+      fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 5);
+      setTimeout(() => b.remove(), 350);
+      if (popped >= N) {
+        finished = true;
+        wrap.classList.add('done');
+        setTimeout(done, 1500);
+      }
+    });
+    lockTouch(wrap);
+    return () => {};
+  }
+
+  // Padlock: drag the key into the keyhole, it turns and the lock opens
+  function initKey(done) {
+    const wrap = $('.lock-wrap', body);
+    const key = $('.key', wrap);
+    const hole = $('.keyhole', wrap);
+    let start = null, pos = { x: 0, y: 0 }, finished = false;
+    key.addEventListener('pointerdown', (e) => {
+      if (finished) return;
+      e.preventDefault();
+      start = { x: e.clientX - pos.x, y: e.clientY - pos.y };
+      key.setPointerCapture(e.pointerId);
+      wrap.classList.add('dragging');
+      vibrate(10);
+    });
+    key.addEventListener('pointermove', (e) => {
+      if (!start || finished) return;
+      pos = { x: e.clientX - start.x, y: e.clientY - start.y };
+      key.style.setProperty('--kx', pos.x + 'px');
+      key.style.setProperty('--ky', pos.y + 'px');
+      const k = key.getBoundingClientRect(), h = hole.getBoundingClientRect();
+      const tipX = k.left + k.width / 2, tipY = k.top + 6;
+      const hx = h.left + h.width / 2, hy = h.top + h.height / 2;
+      if (Math.hypot(tipX - hx, tipY - hy) < 34) {
+        finished = true;
+        start = null;
+        wrap.classList.remove('dragging');
+        pos = { x: pos.x + hx - tipX, y: pos.y + hy - tipY - 8 };
+        key.style.setProperty('--kx', pos.x + 'px');
+        key.style.setProperty('--ky', pos.y + 'px');
+        vibrate(25);
+        setTimeout(() => { key.classList.add('turn'); vibrate(20); }, 250);
+        setTimeout(() => {
+          wrap.classList.add('open');
+          vibrate([20, 40, 60]);
+          const r = wrap.getBoundingClientRect();
+          fx.sparkle(r.left + r.width / 2, r.top + 40, 12);
+        }, 850);
+        setTimeout(done, 1900);
+      }
+    });
+    const release = () => {
+      if (!start) return;
+      start = null;
+      wrap.classList.remove('dragging');
+      pos = { x: 0, y: 0 };
+      key.style.setProperty('--kx', '0px');
+      key.style.setProperty('--ky', '0px');
+    };
+    key.addEventListener('pointerup', release);
+    key.addEventListener('pointercancel', release);
+    lockTouch(key);
+    return () => {};
+  }
+
+  // Wheel of fortune: always lands on the gift
+  function initWheel(done) {
+    const wrap = $('.wheel-wrap', body);
+    const wheel = $('.wheel', wrap);
+    const btn = $('.wheel-btn', wrap);
+    let spun = false;
+    function spin() {
+      if (spun) return;
+      spun = true;
+      btn.disabled = true;
+      vibrate(20);
+      const turns = 5 + Math.floor(Math.random() * 2);
+      wheel.style.transform = `rotate(${turns * 360 + (Math.random() - .5) * 26}deg)`;
+      // ticks while it slows down
+      let n = 0;
+      const tick = () => { if (n++ < 18) { vibrate(6); setTimeout(tick, 60 + n * n * 3.2); } };
+      tick();
+      setTimeout(() => {
+        wrap.classList.add('won');
+        vibrate([20, 40, 60]);
+        const r = $('.wheel-ic.win', wheel).getBoundingClientRect();
+        fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 14);
+      }, 4100);
+      setTimeout(done, 5200);
+    }
+    btn.addEventListener('click', spin);
+    wheel.addEventListener('click', spin);
     return () => {};
   }
 
