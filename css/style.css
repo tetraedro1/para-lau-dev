@@ -1543,10 +1543,10 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
   margin: 22px auto 0;
 }
 .clover {
-  aspect-ratio: 1;
+  height: 84px;
   border: 0;
   border-radius: 18px;
-  padding: 14px;
+  padding: 8px;
   background: #F1F5EE;
   cursor: pointer;
   transition: background .3s, transform .3s var(--ease-spring), opacity .4s;
