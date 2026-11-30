@@ -160,7 +160,7 @@
     const ctx = cv.getContext('2d');
     const bg = $('#bg');
     let w, h, dpr, flakes = [], px = 0, tx = 0, ty = 0, py = 0;
-    let visible = true, gameOn = false, raf = 0, last = 0;
+    let visible = true, gameOn = false, sheetOn = false, raf = 0, last = 0;
     let shoot = null, nextShoot = 4 + Math.random() * 6, bubblesUntil = 0, lastBx = 0, lastBy = 0;
 
     // one soft flake sprite, drawn scaled: much cheaper than arcs every frame
@@ -241,7 +241,7 @@
       raf = requestAnimationFrame(frame);
     }
     function sync() {
-      const should = visible && !gameOn && !REDUCED;
+      const should = visible && !gameOn && !sheetOn && !REDUCED;
       if (should && !raf) { last = 0; raf = requestAnimationFrame(frame); }
       if (!should && raf) { cancelAnimationFrame(raf); raf = 0; }
     }
@@ -253,6 +253,7 @@
     }, { passive: true });
     document.addEventListener('visibilitychange', () => { visible = !document.hidden; sync(); });
     document.addEventListener('adv:game', (e) => { gameOn = e.detail; sync(); });
+    document.addEventListener('adv:sheet', (e) => { sheetOn = e.detail; sync(); });
     window.ADV_BUBBLES = (secs) => { bubblesUntil = performance.now() + secs * 1000; };
     resize();
     sync();
@@ -264,10 +265,11 @@
     const cv = $('#confetti');
     const ctx = cv.getContext('2d');
     const colors = ['#E2B3A8', '#AFC8AA', '#B0C6DF', '#E2CD99', '#C4B6DD', '#C8A26A', '#ffffff'];
-    let parts = [], raf = 0, last = 0;
+    let parts = [], raf = 0, last = 0, dpr = 1;
+    const MAX = 420;
 
     function size() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
@@ -287,20 +289,21 @@
       last = now;
       ctx.clearRect(0, 0, innerWidth, innerHeight);
       parts = parts.filter((p) => p.life > 0);
+      if (parts.length > MAX) parts.splice(0, parts.length - MAX);
       for (const p of parts) {
         if (p.spark) { p.vx *= Math.pow(.9, k); p.vy *= Math.pow(.9, k); }
         else { p.vy += .18 * k; p.vx *= Math.pow(.985, k); p.vy *= Math.pow(.985, k); }
         p.x += p.vx * k; p.y += p.vy * k; p.rot += p.vr * k; p.life -= k;
-        ctx.save();
         ctx.globalAlpha = Math.min(1, p.life / (p.spark ? 14 : 40));
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
+        const cos = Math.cos(p.rot), sin = Math.sin(p.rot);
+        ctx.setTransform(dpr * cos, dpr * sin, -dpr * sin, dpr * cos, dpr * p.x, dpr * p.y);
         ctx.fillStyle = p.c;
         if (p.spark) star(p.s * Math.min(1, p.life / 20));
         else if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.s / 2, 0, 6.283); ctx.fill(); }
         else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * Math.abs(Math.cos(p.rot * 2)) + 1);
-        ctx.restore();
       }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
       if (parts.length) raf = requestAnimationFrame(tick);
       else { raf = 0; last = 0; }
     }
@@ -480,11 +483,19 @@
   let currentDay = null;
   let cleanup = null;
 
+  // While a sheet is open the page behind it is dimmed: freeze the snow and the
+  // page's looping animations so the challenge gets the whole frame budget
+  function setSheetOpen(on) {
+    document.body.classList.toggle('sheet-open', on);
+    document.dispatchEvent(new CustomEvent('adv:sheet', { detail: on }));
+  }
+
   function showSheet(html) {
     body.innerHTML = html;
     sheet.hidden = false;
     $('.sheet-card', sheet).scrollTop = 0;
     document.body.style.overflow = 'hidden';
+    setSheetOpen(true);
     requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('show')));
   }
   window.ADV_SHOW = (html) => { currentDay = null; showSheet(`<div class="fade-in">${html}</div>`); };
@@ -497,6 +508,7 @@
     if (cleanup) { cleanup(); cleanup = null; }
     sheet.classList.remove('show');
     document.body.style.overflow = '';
+    setSheetOpen(false);
     const day = currentDay;
     currentDay = null;
     await wait(450);
@@ -858,15 +870,31 @@
     ctx.lineWidth = 46;
 
     let drawing = false, last = null, moves = 0, finished = false;
-    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    let box = cv.getBoundingClientRect();
+    const pos = (e) => ({ x: e.clientX - box.left, y: e.clientY - box.top });
 
-    function cleared() {
-      const data = ctx.getImageData(0, 0, cv.width, cv.height).data;
-      let clear = 0, total = 0;
-      for (let i = 3; i < data.length; i += 4 * 40) { total++; if (data[i] < 20) clear++; }
-      return clear / total;
+    // which parts are scratched, tracked on a coarse grid (reading the canvas
+    // back with getImageData stalls the GPU on phones)
+    const COLS = 24, ROWS = Math.max(8, Math.round(COLS * rect.height / rect.width));
+    const cw = rect.width / COLS, chh = rect.height / ROWS, R = 23;
+    const hit = new Uint8Array(COLS * ROWS);
+    let hits = 0;
+    function mark(x, y) {
+      const c0 = Math.max(0, Math.floor((x - R) / cw)), c1 = Math.min(COLS - 1, Math.floor((x + R) / cw));
+      const r0 = Math.max(0, Math.floor((y - R) / chh)), r1 = Math.min(ROWS - 1, Math.floor((y + R) / chh));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const i = r * COLS + c;
+        if (hit[i]) continue;
+        const dx = (c + .5) * cw - x, dy = (r + .5) * chh - y;
+        if (dx * dx + dy * dy <= R * R) { hit[i] = 1; hits++; }
+      }
     }
-    function down(e) { drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); move(e); }
+    function markLine(a, b) {
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
+      for (let i = 0; i <= n; i++) mark(a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n);
+    }
+    const cleared = () => hits / hit.length;
+    function down(e) { box = cv.getBoundingClientRect(); drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); move(e); }
     function move(e) {
       if (!drawing || finished) return;
       const p = pos(e);
@@ -874,6 +902,7 @@
       ctx.moveTo(last.x, last.y);
       ctx.lineTo(p.x + .01, p.y);
       ctx.stroke();
+      markLine(last, p);
       last = p;
       if (moves % 3 === 0) fx.sparkle(e.clientX, e.clientY, 2);
       if (++moves % 12 === 0) {
