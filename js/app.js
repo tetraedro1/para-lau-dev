@@ -734,7 +734,7 @@
         showSheet(`<div class="fade-in">${head('El calcetín de Navidad', 'Balancéalo de lado a lado')}
           <div class="sock-wrap"><span class="sock-nail"></span>
             <div class="sock"><span class="sock-string"></span><span class="sock-gift">${svg('regalo')}</span>
-              <svg class="sock-svg" viewBox="0 0 100 140"><path d="M30 22h44v60c0 24-12 42-36 48-15 4-29-2-31-14s9-19 23-23V22z" fill="#D99A90"/><path d="M33 112c-6 2-10 6-9 11" stroke="#F2D4CC" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 56h22M42 70h22" stroke="#F2D4CC" stroke-width="5" stroke-linecap="round"/><rect x="24" y="8" width="56" height="22" rx="9" fill="#FBF4EC"/></svg>
+              <svg class="sock-svg" viewBox="0 0 100 140"><path d="M30 22h44v60c0 24-12 42-36 48-15 4-29-2-31-14s9-19 23-23V22z" fill="#D99A90"/><path d="M33 112c-6 2-10 6-9 11" stroke="#F2D4CC" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 56h22M42 70h22" stroke="#F2D4CC" stroke-width="5" stroke-linecap="round"/><rect x="24" y="8" width="56" height="22" rx="9" fill="#fff" stroke="#EADFD3" stroke-width="2"/></svg>
             </div>
           </div>
           <div class="shake-count">${'<i></i>'.repeat(4)}</div></div>`);

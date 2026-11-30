@@ -1380,7 +1380,7 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
   display: block;
   width: 230px;
   height: 150px;
-  margin: 80px auto 14px;
+  margin: 92px auto 14px;
   border: 0;
   padding: 0;
   background: none;
@@ -1451,7 +1451,7 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
 .carta.s1 .carta-seal::before { opacity: 1; }
 .carta.s2 .carta-seal { transition: transform .7s ease-in, opacity .5s .2s; transform: translateY(130px) rotate(70deg); opacity: 0; }
 .carta.s2 .carta-flap { transform: rotateX(180deg); z-index: 0; }
-.carta.s2 .carta-letter { transform: translateY(-96px); }
+.carta.s2 .carta-letter { transform: translateY(-72px); }
 
 /* stocking */
 .sock-wrap {
@@ -1490,7 +1490,7 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
   transition: transform .9s var(--ease-spring), opacity .3s;
 }
 .sock-gift svg { width: 100%; height: 100%; fill: #F3E3C3; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
-.sock-wrap.done .sock-gift { opacity: 1; transform: translateY(-74px) rotate(-12deg) scale(1.25); }
+.sock-wrap.done .sock-gift { opacity: 1; transform: translate(70px, -26px) rotate(16deg) scale(1.25); }
 
 /* balloon */
 .balloon-wrap {
@@ -1607,11 +1607,11 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
 .bubbles.done .shell { transform: translateY(-90px) scale(1.6); filter: drop-shadow(0 0 12px #fff); }
 
 /* padlock and key */
-.lock-wrap { position: relative; height: 300px; margin-top: 14px; touch-action: none; }
+.lock-wrap { position: relative; height: 250px; margin-top: 14px; touch-action: none; }
 .padlock {
   position: absolute;
   left: 50%;
-  top: 20px;
+  top: 4px;
   width: 120px;
   margin-left: -60px;
   transition: transform .8s ease-in .5s, opacity .5s .8s;
@@ -1639,7 +1639,7 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
 .key {
   position: absolute;
   left: 50%;
-  bottom: 6px;
+  bottom: 0;
   width: 40px;
   height: 96px;
   margin-left: -20px;
