@@ -845,7 +845,7 @@
     const rect = cv.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = rect.width * dpr; cv.height = rect.height * dpr;
-    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const ctx = cv.getContext('2d');
     ctx.scale(dpr, dpr);
 
     // pastel foil with sparkles
@@ -905,13 +905,11 @@
       markLine(last, p);
       last = p;
       if (moves % 3 === 0) fx.sparkle(e.clientX, e.clientY, 2);
-      if (++moves % 12 === 0) {
-        vibrate(4);
-        if (cleared() > .5) {
-          finished = true;
-          cv.classList.add('gone');
-          done();
-        }
+      if (++moves % 12 === 0) vibrate(4);
+      if (cleared() > .5) {
+        finished = true;
+        cv.classList.add('gone');
+        done();
       }
     }
     function up() { drawing = false; }

@@ -1012,7 +1012,16 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
 }
 .bulb:not(.on) span { animation: breathe 2.4s ease-in-out calc(var(--i) * .2s) infinite; }
 .bulb.on span { background: var(--c); box-shadow: 0 0 18px 3px var(--c); animation: bump .35s; }
+.bulb span::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c), transparent 70%);
+  opacity: 0;
+}
 .lights.all .bulb span { animation: twinkle .5s ease-in-out calc(var(--i) * .08s) infinite alternate; }
+.lights.all .bulb span::after { animation: glow .5s ease-in-out calc(var(--i) * .08s) infinite alternate; }
 
 /* blow out the candle */
 .candle-wrap {
@@ -1167,7 +1176,6 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
   stroke-width: 2;
   stroke-linecap: round;
   transition: stroke-dashoffset .45s var(--ease-out);
-  filter: drop-shadow(0 0 3px rgba(243, 223, 168, .8));
 }
 .stars-fill { fill: rgba(240, 160, 160, 0); stroke: none; transition: fill 1s; }
 .stars.done .stars-fill { fill: rgba(240, 160, 160, .38); }
@@ -1186,7 +1194,8 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
 .star.next { color: #F3DFA8; }
 .star.next svg { animation: starPulse 1s ease-in-out infinite; }
 .star.lit { color: #FFE9A8; }
-.star.lit svg { transform: scale(1.25); filter: drop-shadow(0 0 6px rgba(255, 233, 168, .9)); }
+.star.lit svg { transform: scale(1.25); }
+.star.lit::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 233, 168, .55), transparent 70%); }
 .star.nudge svg { animation: bump .4s, starPulse 1s ease-in-out .4s infinite; }
 .stars.done .star svg { animation: twinkleStar .6s ease-in-out infinite alternate; }
 
@@ -1785,9 +1794,7 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(252, 248, 243, .85);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(252, 248, 243, .94);
   box-shadow: var(--shadow);
 }
 .music svg { width: 20px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -2134,12 +2141,13 @@ h1 em:hover .ltr { animation: letterWave .6s ease-in-out; animation-delay: calc(
 @keyframes flakeFall { to { transform: translate(var(--sw), 350px); } }
 @keyframes flakeSpin { to { transform: rotate(var(--rot)); } }
 @keyframes flakePop { 40% { transform: scale(1.5); } 100% { transform: scale(0); opacity: 0; } }
-@keyframes starPulse { 50% { transform: scale(1.45); filter: drop-shadow(0 0 8px rgba(243, 223, 168, .9)); } }
+@keyframes starPulse { 50% { transform: scale(1.45); } }
 @keyframes twinkleStar { to { transform: scale(1.4); } }
 @keyframes lidTug { 40% { transform: translateX(14px); } }
 @keyframes ballDrop { 0% { opacity: 1; transform: translateY(-260px); } 70% { opacity: 1; transform: translateY(0) scale(1.08, .9); } 100% { opacity: 1; transform: none; } }
 @keyframes hatDrop { to { opacity: 1; transform: rotate(-8deg); } }
-@keyframes twinkle { to { filter: brightness(1.2) saturate(1.2); box-shadow: 0 0 28px 8px var(--c); transform: scale(1.08); } }
+@keyframes twinkle { to { transform: scale(1.08); } }
+@keyframes glow { to { opacity: .9; } }
 @keyframes flicker { 0%, 100% { transform: rotate(-2deg) scaleY(1); } 50% { transform: rotate(2deg) scaleY(1.07); } }
 @keyframes gust { 30% { transform: rotate(-28deg) skewX(-16deg) scaleY(.65); } 65% { transform: rotate(10deg) scaleY(.9); } }
 @keyframes smoke {
@@ -2242,3 +2250,9 @@ h1 em.wiggle .ltr { animation: letterWave .45s ease-in-out; animation-delay: cal
 
 /* decorative loops stop while off screen */
 .paused-off .fall, .paused-off .sled { animation-play-state: paused; }
+
+/* the page behind an open sheet is dimmed: pause its loops */
+body.sheet-open .app *, body.sheet-open .capi, body.sheet-open .capi * { animation-play-state: paused !important; }
+
+/* things that get dragged or animated a lot get their own layer */
+.sheet-card, .bento-lid, .key, .ribbon-knob, .sock, .wheel, .flake, .bubble { will-change: transform; }
