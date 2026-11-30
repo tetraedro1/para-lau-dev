@@ -133,6 +133,10 @@
       </div>`;
     }).join('');
     updatePuzzleText();
+    // match the board to the photo's shape so no piece gets stretched
+    const img = new Image();
+    img.onload = () => { if (img.naturalWidth) box.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`; };
+    img.src = src;
   }
 
   function updatePuzzleText() {
